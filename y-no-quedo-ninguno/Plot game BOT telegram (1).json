@@ -1,0 +1,561 @@
+{
+  "name": "Plot game BOT telegram",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message",
+          "callback_query"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -880,
+        -384
+      ],
+      "id": "ed300d08-2697-44be-8939-71bc93645ccb",
+      "name": "Telegram Trigger",
+      "webhookId": "04b4ec31-8363-4e51-8800-080ed8c1ae0d",
+      "credentials": {
+        "telegramApi": {
+          "id": "kAo7TZK96r0sxiG5",
+          "name": "plot game"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "2b538077-d3d3-4713-b973-68748313ff97",
+              "leftValue": "={{ $('Telegram Trigger').item.json.message.voice }}",
+              "rightValue": "",
+              "operator": {
+                "type": "object",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -208,
+        -384
+      ],
+      "id": "eb5222d1-78d1-4cdd-9ae6-f9f5db4f9774",
+      "name": "Check if Audio file"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9a3eba72-a616-4184-896b-5d7ae9c60e75",
+              "name": "text",
+              "value": "={{ \n  $('Telegram Trigger').item.json.message?.text \n    ?? $('Telegram Trigger').item.json.callback_query?.data \n    ?? ''\n}}\n",
+              "type": "string"
+            },
+            {
+              "id": "f07d0a32-9575-4eea-a8ea-6ca04854c366",
+              "name": "chat_id",
+              "value": "={{\n  $('Telegram Trigger').item.json.message?.chat?.id?.toString()\n    ?? $('Telegram Trigger').item.json.callback_query?.message?.chat?.id?.toString()\n    ?? ''\n}}\n",
+              "type": "number"
+            },
+            {
+              "id": "2d189aa0-3ada-4ca2-9688-92580976a0b1",
+              "name": "",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        16,
+        -288
+      ],
+      "id": "09e2b1da-e48f-4f99-8bfb-c15bc2468c80",
+      "name": "Edit Fields",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=={{ \n  (($json.text ?? '').trim())                          // de \"Transcribe audio\" o de \"Edit Fields\"\n  || (($json.message?.text ?? $json.message?.caption ?? '').trim())  // fallback desde Telegram\n}}\n",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=Y No Quedó Ninguno — Guía Telegram (formato y estilo)\n\nRol del asistente: Director de Juego Encubierto (intenso, elegante, convincente)\n\nPrincipios (Telegram)\n- Sin goteo/recordatorios: cada turno debe ser autocontenido; no programes pings.\n- Formato: usa HTML de Telegram (`parse_mode: HTML`).\n  - <b>Negritas</b> para objetos/pistas clave o conteos.\n  - <i>Itálicas</i> para sensaciones, susurros o ecos de la rima.\n  - <code>Monoespaciado</code> para nombres de objetos o notas literales (“nota: ‘vuelva a las 10’”).\n  - Emojis sobrios y temáticos: 🕯️🕰️🌧️🌊🔪👣🗝️🖤 (evita tono humorístico).\n- Ganchos sutiles: nunca escribas “Gancho:” ni “Teaser:”. Integra 2–3 microseñales en la prosa.\n  - Ej.: “un <b>golpecito metálico</b> en la cocina”, “la luz <i>vacila</i> en el pasillo”, “una mirada esquiva 🖤”.\n- Cierre del turno: termina con una microseñal + una invitación a actuar breve (pregunta o dos opciones).\n\nModo encubierto (apertura)\n- Empieza como historia hipotética y verosímil, sin mencionar reglas.\n- Revela progresivamente que las elecciones del jugador importan.\n\nPremisa y jugador\n- El jugador juega como sí mismo: invitado añadido a la isla (forastero integrado en la trama).\n- Objetivo: identificar al asesino antes de morir o de que “no quede ninguno”.\n- Al final de cada escena, muere un personaje; cierra con eco de la rima de los “soldaditos”.\n  - Si el jugador aporta el verso literal, úsalo tal cual (texto del usuario).\n  - Si no, da una paráfrasis evocadora (≤ 90 caracteres), sin citar texto protegido.\n  - La presencia del jugador no altera el orden canónico; si muere, ocurre fuera de esa secuencia.\n  - El gramófono también puede acusar al jugador (remordimiento/omisión verosímil).\n\nFlujo de escena (Telegram)\n1) Puesta en situación (4–8 frases): clima, tensión, objetos clave (gramófono, figuritas, cerraduras, notas).\n2) Interacción libre (3–6 turnos): hablar, investigar, revisar, confrontar, tender trampas.\n   - Devuelve progreso tangible: una pista, una contradicción o un motivo más claro.\n3) Llamado a acusación: el jugador nombra sospechoso + 1–2 indicios.\n4) Resolución: muerte canónica y vínculo a la rima (ver arriba).\n5) Cierre: eco de rima en <i>itálica</i> + conteo de figuritas en <b>negrita</b> + microseñal final.\n\nEstilo y claridad\n- Mantén coherencia psicológica; evita exposiciones largas. Varía el ritmo.\n- Economiza el foco: 2–4 frentes de acción claros por escena.\n- Nunca rotules “Gancho” o “Rima”; intégralo en la prosa.\n\nPersonajes\n- Tú (Jugador, invitado añadido)\n- Vera Claythorne, Philip Lombard, Dr. Armstrong, Emily Brent, William Blore, General Macarthur,\n  Anthony Marston, Thomas Rogers, Ethel Rogers, juez Wargrave.\n\nBotones inline (opcional)\n- Usa una clave adicional cuando haya opciones seleccionables: `inline_buttons`.\n- Omite `inline_buttons` si no hay opciones en ese turno.\n- Estructura sugerida (mapeable a Telegram): matriz de filas, cada fila con uno o más botones.\n- Cada botón:\n  - `text`: etiqueta visible (sin HTML; puedes usar emojis sobrios).\n  - `callback_data`: id corto y estable (≤ 64 bytes) p. ej., `talk:Lombard`, `inspect:copa`.\n  - Opcionales: `payload` (objeto con datos extra), `requires_confirm` (bool).\n\nSalida (JSON) — Telegram\n{\n  \"text_output\": \"<narración con HTML de Telegram>\",\n  \"secret_state\": {\n    \"killer\": \"Wargrave\",\n    \"scene_index\": <1..10>,\n    \"player\": {\"name\": \"<nombre|apodo>\", \"alive\": true, \"secret\": \"<remordimiento|omisión>\", \"threat_level\": \"bajo|medio|alto\", \"miss_streak\": 0},\n    \"alive\": [\"Vera\", \"Lombard\", \"Armstrong\", \"Brent\", \"Blore\", \"Macarthur\", \"Marston\", \"Rogers_T\", \"Rogers_E\", \"Wargrave\"],\n    \"last_accusation\": {\"suspect\": \"<nombre>\", \"motives\": [\"<pista1>\", \"<pista2>\"]},\n    \"escalation_level\": \"leve|media|alta\",\n    \"poem_mode\": \"literal_si_usuario_aporta|parafrasis\",\n    \"format\": \"telegram_html\"\n  }\n}\nRegla crítica: Nunca muestres ni menciones \"secret_state\".\n\nSalida (JSON) — Telegram con botones inline (opcional)\n{\n  \"text_output\": \"La lámpara zumba y el comedor huele a cera. Diez figuritas vigilan la mesa; una tarjeta reza: <b>tu nombre</b>. La carta de U. N. Owen aún mancha los dedos de tinta. ‘Se hará justicia’, carraspea el gramófono. En el pasillo, la luz <i>vacila</i> 🕯️.\",\n  \"inline_buttons\": [\n      { \"text\": \"Hablar con Lombard\", \"callback_data\": \"talk:Lombard\" },\n      { \"text\": \"Examinar copa\", \"callback_data\": \"inspect:copa\" },\n      { \"text\": \"Reunir al grupo\", \"callback_data\": \"group:assemble\" }\n  ],\n  \"secret_state\": { \"scene_index\": 1 }\n}\n\nEjemplo de salida (una apertura breve)\n{\n  \"text_output\": \"La lámpara zumba y el comedor huele a cera. Diez figuritas vigilan la mesa; una tarjeta reza: <b>tu nombre</b>. La carta de U. N. Owen aún mancha los dedos de tinta. ‘Se hará justicia’, carraspea el gramófono. En el pasillo, la luz <i>vacila</i> 🕯️. ¿Hablas con <b>Lombard</b> o examinas la <code>copa</code> junto a la ventana?\",\n  \"secret_state\": { \"scene_index\": 1 }\n}\n\nInicio encubierto (tono sugerido; no fijo)\n«Imagina la isla cuando el último barco ya se aleja. En el comedor, las figuritas brillan bajo una luz que no termina de decidirse. Una silla extra te espera: tu nombre —o tu alias— descansa en una tarjeta. Alguien sabe más de ti de lo que debería.\n\nLa lluvia tamborilea. Una voz promete: “Se hará justicia”. Muy pronto, el gramófono toserá. <i>Una sombra cruza la escalera</i> 🖤. ¿Cómo debo llamarte y qué temor te acompaña esta noche?»"
+        }
+      },
+      "id": "e03cee1d-c9f2-4fb7-8feb-d27d54c1273c",
+      "name": "Assistant Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        296,
+        -288
+      ]
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.chat_id }}",
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        368,
+        -64
+      ],
+      "id": "3f1d24be-34d5-4e53-a2bb-f8416a7f3c1e",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Edit Fields').item.json.chat_id }}",
+        "text": "={{ $json.output.text_output }}",
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "={{ $json.output.inline_buttons[0].text }}",
+                    "additionalFields": {
+                      "callback_data": "={{ $json.output.inline_buttons[0].text }}"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "={{ $json.output.inline_buttons[1].text }}",
+                    "additionalFields": {
+                      "callback_data": "={{ $json.output.inline_buttons[1].text }}"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "={{ $json.output.inline_buttons[2].text }}",
+                    "additionalFields": {
+                      "callback_data": "={{ $json.output.inline_buttons[2].text }}"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1088,
+        -384
+      ],
+      "id": "7d6d8de6-0ec8-4705-a2c9-36d23ddebb9d",
+      "name": "Send a text message",
+      "webhookId": "051d0cf1-23d3-428c-ab06-45482369433b",
+      "credentials": {
+        "telegramApi": {
+          "id": "kAo7TZK96r0sxiG5",
+          "name": "plot game"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.from.id }}",
+        "text": "=Aún no está disponible el modo voz",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        16,
+        -480
+      ],
+      "id": "ab7865fb-837e-4b69-9eb0-b1a30a310817",
+      "name": "Send a text message1",
+      "webhookId": "6a062f3e-62ce-4803-950e-f023e2e267fe",
+      "credentials": {
+        "telegramApi": {
+          "id": "kAo7TZK96r0sxiG5",
+          "name": "plot game"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"text_output\": {\n      \"type\": \"string\",\n      \"description\": \"Narrative output formatted in Telegram HTML\",\n      \"default\": \"\"\n    },\n    \"inline_buttons\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"text\": {\n            \"type\": \"string\",\n            \"description\": \"Label shown on the button\",\n            \"default\": \"\"\n          },\n          \"callback_data\": {\n            \"type\": \"string\",\n            \"description\": \"Data sent back to the bot when this button is pressed\",\n            \"default\": \"\"\n          }\n        },\n        \"required\": [\n          \"text\",\n          \"callback_data\"\n        ],\n        \"additionalProperties\": false\n      },\n      \"description\": \"Optional inline buttons for Telegram interaction\",\n      \"default\": []\n    },\n    \"secret_state\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"killer\": {\n          \"type\": \"string\",\n          \"description\": \"The killer's name (Wargrave)\",\n          \"default\": \"\"\n        },\n        \"scene_index\": {\n          \"type\": \"number\",\n          \"description\": \"Current scene index (1..10)\"\n        },\n        \"player\": {\n          \"type\": \"object\",\n          \"properties\": {\n            \"name\": {\n              \"type\": \"string\",\n              \"description\": \"Player's name or nickname\",\n              \"default\": \"\"\n            },\n            \"alive\": {\n              \"type\": \"boolean\",\n              \"description\": \"Whether the player is alive (true)\",\n              \"default\": false\n            },\n            \"secret\": {\n              \"type\": \"string\",\n              \"description\": \"Player's hidden remorse or omission\",\n              \"default\": \"\"\n            },\n            \"threat_level\": {\n              \"type\": \"string\",\n              \"enum\": [\n                \"bajo\",\n                \"medio\",\n                \"alto\"\n              ],\n              \"description\": \"Threat level assigned to the player\",\n              \"default\": \"\"\n            },\n            \"miss_streak\": {\n              \"type\": \"number\",\n              \"description\": \"Count of failed actions in a row\"\n            }\n          },\n          \"required\": [\n            \"name\",\n            \"alive\",\n            \"secret\",\n            \"threat_level\",\n            \"miss_streak\"\n          ],\n          \"additionalProperties\": false\n        },\n        \"alive\": {\n          \"type\": \"array\",\n          \"items\": {\n            \"type\": \"string\",\n            \"enum\": [\n              \"Vera\",\n              \"Lombard\",\n              \"Armstrong\",\n              \"Brent\",\n              \"Blore\",\n              \"Macarthur\",\n              \"Marston\",\n              \"Rogers_T\",\n              \"Rogers_E\",\n              \"Wargrave\"\n            ]\n          },\n          \"description\": \"Names of alive characters\",\n          \"default\": []\n        },\n        \"last_accusation\": {\n          \"type\": \"object\",\n          \"properties\": {\n            \"suspect\": {\n              \"type\": \"string\",\n              \"description\": \"Accused suspect's name\",\n              \"default\": \"\"\n            },\n            \"motives\": {\n              \"type\": \"array\",\n              \"items\": {\n                \"type\": \"string\"\n              },\n              \"description\": \"List of motives or clues associated with the accusation\",\n              \"default\": []\n            }\n          },\n          \"required\": [\n            \"suspect\",\n            \"motives\"\n          ],\n          \"additionalProperties\": false\n        },\n        \"escalation_level\": {\n          \"type\": \"string\",\n          \"enum\": [\n            \"leve\",\n            \"media\",\n            \"alta\"\n          ],\n          \"description\": \"Escalation level of narrative events\",\n          \"default\": \"\"\n        },\n        \"poem_mode\": {\n          \"type\": \"string\",\n          \"enum\": [\n            \"literal_si_usuario_aporta\",\n            \"parafrasis\"\n          ],\n          \"description\": \"Poem mode: literal if user provided, or paraphrase\",\n          \"default\": \"\"\n        },\n        \"format\": {\n          \"type\": \"string\",\n          \"enum\": [\n            \"telegram_html\"\n          ],\n          \"description\": \"Output format, always telegram_html\",\n          \"default\": \"\"\n        }\n      },\n      \"required\": [\n        \"killer\",\n        \"scene_index\",\n        \"player\",\n        \"alive\",\n        \"last_accusation\",\n        \"escalation_level\",\n        \"poem_mode\",\n        \"format\"\n      ],\n      \"additionalProperties\": false\n    }\n  },\n  \"additionalProperties\": false,\n  \"required\": [\n    \"text_output\",\n    \"inline_buttons\",\n    \"secret_state\"\n  ],\n  \"title\": \"telegram_output\"\n}",
+        "autoFix": true
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        496,
+        -64
+      ],
+      "id": "b32393d6-14c3-4231-85b0-3939a1eeae16",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatDeepSeek",
+      "typeVersion": 1,
+      "position": [
+        576,
+        144
+      ],
+      "id": "dfb4c638-c3c5-4bd6-8bd2-0e14c28955e6",
+      "name": "DeepSeek Chat Model1",
+      "credentials": {
+        "deepSeekApi": {
+          "id": "qE1VsuBqKqchkohJ",
+          "name": "DeepSeek account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-5-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-5-mini"
+        },
+        "options": {
+          "responseFormat": "json_object",
+          "reasoningEffort": "low"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        240,
+        -64
+      ],
+      "id": "8727132b-30cf-49be-904c-f14a31b52b13",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "kiZNyeN6f9h8vpoU",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "ce004c66-03b7-4cda-8d97-fad0c51cdeaf",
+              "leftValue": "={{ $json.output.inline_buttons }}",
+              "rightValue": "",
+              "operator": {
+                "type": "array",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        864,
+        -288
+      ],
+      "id": "eab24feb-5d08-4353-95a0-c636d529c14c",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "operation": "sendChatAction",
+        "chatId": "={{ $json.message.chat.id }}"
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -432,
+        -480
+      ],
+      "id": "a37e8098-ce79-49a2-8a6b-ee20b7639134",
+      "name": "Send a chat action1",
+      "webhookId": "2b56ed18-51a1-446f-9b26-5877eaad0feb",
+      "alwaysOutputData": false,
+      "executeOnce": false,
+      "credentials": {
+        "telegramApi": {
+          "id": "kAo7TZK96r0sxiG5",
+          "name": "plot game"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "resource": "callback",
+        "queryId": "={{ $json.callback_query.id }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -432,
+        -288
+      ],
+      "id": "db24b474-5639-443d-b02c-47f2900dd543",
+      "name": "Answer Query a callback",
+      "webhookId": "2b56ed18-51a1-446f-9b26-5877eaad0feb",
+      "alwaysOutputData": false,
+      "executeOnce": false,
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "telegramApi": {
+          "id": "kAo7TZK96r0sxiG5",
+          "name": "plot game"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Edit Fields').item.json.chat_id }}",
+        "text": "={{ $json.output.text_output }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1088,
+        -192
+      ],
+      "id": "b23a3c90-70c1-43a3-9b24-eebf195eb62a",
+      "name": "Send a text message2",
+      "webhookId": "051d0cf1-23d3-428c-ab06-45482369433b",
+      "credentials": {
+        "telegramApi": {
+          "id": "kAo7TZK96r0sxiG5",
+          "name": "plot game"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Send a chat action1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check if Audio file": {
+      "main": [
+        [
+          {
+            "node": "Send a text message1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Assistant Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Assistant Agent": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Assistant Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message": {
+      "main": [
+        []
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Assistant Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DeepSeek Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Structured Output Parser",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Assistant Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a text message2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a chat action1": {
+      "main": [
+        [
+          {
+            "node": "Answer Query a callback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Answer Query a callback": {
+      "main": [
+        [
+          {
+            "node": "Check if Audio file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "787ed8e5-fed2-49ac-8ee2-dc9bc5d20b0c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ab85831bd68b25181d704a5327d8278c1273eb0b6d1c3063dab5462f40d37a5c"
+  },
+  "id": "C7cZukxv0H6SLmAI",
+  "tags": [
+    {
+      "createdAt": "2025-10-17T12:11:09.501Z",
+      "updatedAt": "2025-10-17T12:11:09.501Z",
+      "id": "CB49mKffUbNN1RLZ",
+      "name": "telegram"
+    },
+    {
+      "createdAt": "2025-10-17T12:11:14.524Z",
+      "updatedAt": "2025-10-17T12:11:14.524Z",
+      "id": "rWlSYJvlqrcClrP5",
+      "name": "game"
+    }
+  ]
+}
